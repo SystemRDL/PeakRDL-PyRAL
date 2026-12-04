@@ -33,7 +33,7 @@ class DBAPI:
     # DBAPI version denotes the underlying database content's compatibility with
     # the runtime implementation. This value is incremented any time there is a
     # compatibility-breaking change in this interface.
-    DBAPI_VERSION = "2"
+    DBAPI_VERSION = "3"
 
     class TypeID(enum.Enum):
         Group = 1
@@ -259,6 +259,7 @@ class DBAPI:
                 name,
                 row["offset"],
                 row["size"],
+                row["reset_value"],
             )
         else:
             raise RuntimeError(f"Unexpected type_id {type_id}")

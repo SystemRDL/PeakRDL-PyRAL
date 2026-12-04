@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from .base import RALNode
 
@@ -10,7 +10,7 @@ class RALField(RALNode):
     """
     Represents a single field in a register.
     """
-    def __init__(self, parent: "RALRegister", dbapi: "DBAPI", dbid: int, name: str, offset: int, width: int) -> None:
+    def __init__(self, parent: "RALRegister", dbapi: "DBAPI", dbid: int, name: str, offset: int, width: int, reset_value: Optional[int] = None) -> None:
         super().__init__(parent, dbapi, dbid, name)
         self.parent: "RALRegister"
 
@@ -19,6 +19,9 @@ class RALField(RALNode):
 
         #: Bit-width of this field
         self.width = width
+
+        #: The reset value of this field
+        self.reset_value = reset_value
 
     def read(self) -> int:
         """

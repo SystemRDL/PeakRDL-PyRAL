@@ -11,7 +11,7 @@ from .name_filter import filter_group_item, filter_register_item
 # DBAPI version denotes the underlying database content's compatibility with
 # the runtime implementation. This value is incremented any time there is a
 # compatibility-breaking change in this interface.
-DBAPI_VERSION = "2"
+DBAPI_VERSION = "3"
 
 class TypeID(enum.Enum):
     Group = 1
@@ -54,7 +54,8 @@ class DBGenerator:
                 dims TEXT,              -- [g|r] array dimensions. Comma-separated hex strings
                 stride INTEGER,         -- [g|r] array stride
                 size INTEGER,           -- [g|r|f] reg size | fieldwidth
-                access_size INTEGER     -- [r]
+                access_size INTEGER,    -- [r]
+                reset_value INTEGER     -- [f] reset value
             )
         """)
 
@@ -110,7 +111,8 @@ class DBGenerator:
                 ?,    -- dims
                 ?,    -- stride
                 ?,    -- size
-                NULL  -- access_size
+                NULL, -- access_size
+                NULL  -- reset_value
             ) RETURNING dbid
         """, (
             parent_dbid,
@@ -144,7 +146,8 @@ class DBGenerator:
                 ?,    -- dims
                 ?,    -- stride
                 ?,    -- size
-                NULL  -- access_size
+                NULL, -- access_size
+                NULL  -- reset_value
             ) RETURNING dbid
         """, (
             parent_dbid,
@@ -193,7 +196,8 @@ class DBGenerator:
                 ?,    -- dims
                 ?,    -- stride
                 ?,    -- size
-                ?     -- access_size
+                ?,    -- access_size
+                NULL  -- reset_value
             ) RETURNING dbid
         """, (
             parent_dbid,
@@ -221,7 +225,8 @@ class DBGenerator:
                 NULL, -- dims
                 NULL, -- stride
                 ?,    -- size
-                NULL  -- access_size
+                NULL, -- access_size
+                ?     -- reset_value
             )
         """, (
             parent_dbid,
@@ -229,8 +234,16 @@ class DBGenerator:
             filter_register_item(node.inst_name),
             node.low,
             node.width,
+            self.get_field_reset_value(node),
         ))
         cur.close()
+
+    def get_field_reset_value(self, node: FieldNode) -> Optional[int]:
+        """Get a field's reset value, or None if it is not reset."""
+        reset = node.get_property("reset")
+        if isinstance(reset, int):
+            return reset
+        return None
 
     def finish(self) -> None:
         self.db.commit()
